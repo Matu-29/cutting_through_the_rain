@@ -78,72 +78,6 @@ def open_swot(swot_nc_path, lon_map_min=-180, lon_map_max=180, lat_map_min=-90, 
     return ds
 
 
-# #################
-# IMERG Colormap #
-# #################
-
-imerg_colors = [
-    (0.076, 0.206, 0.112),
-    (0.000, 0.490, 0.162),
-    (0.000, 0.591, 0.236),
-    (0.235, 0.740, 0.060),
-    (0.603, 0.839, 0.000),
-    (0.893, 0.893, 0.000),
-    (0.941, 0.695, 0.000),
-    (0.942, 0.386, 0.000),
-    (0.855, 0.000, 0.000),
-    (0.374, 0.060, 0.066)
-]
-
-from matplotlib.colors import ListedColormap, BoundaryNorm
-
-imerg_levels = [0.1, 0.2, 0.3, 0.5, 1, 2, 3, 5, 10, 20, 50]
-
-imerg_cmap = ListedColormap(imerg_colors)
-imerg_norm = BoundaryNorm(imerg_levels, imerg_cmap.N)
-
-
-def plot_L3_swot_variable(ds_swot, var = "rain_rate_itu", area = [-180, 180, -90, 90], title="Insert_title", Lx=12, title_fontsize = 24, fontsize=16, shrink=0.7, x_swot = 0.435, y_swot = 0.89, x_title=0.5, y_title=1.03, aspect = 15, pad = 0.05, cmap = imerg_cmap, norm = imerg_norm, levels = imerg_levels, already_flipped=False):
-
-    lon_map_min, lon_map_max, lat_map_min, lat_map_max = [area[i] for i in range(4)]
-    
-    ds_swot, t_ini_swot_formatted, t_end_swot_formatted = quick_format_ds_swot(ds_swot, area, already_flipped=already_flipped)
-    
-    
-    Lx, Ly = geoscale_fig(lon_map_min, lon_map_max, lat_map_min, lat_map_max, Lx=Lx)
-    plt.rcParams.update({'font.size': fontsize})  
-    fig, ax = plt.subplots(1, 1, figsize=(Lx,Ly), subplot_kw={"projection": ccrs.Mercator()}, constrained_layout=True)
-
-        
-    #proj = ccrs.LambertConformal(central_longitude=(lon_map_min+lon_map_max)/2, central_latitude=(lat_map_min+lat_map_max)/2)
-    #fig, ax = plt.subplots(subplot_kw={'projection': proj})
-    
-    #ratio = Ly / Lx
-    #ax.set_box_aspect(ratio)
-    #fig, ax = plt.subplots(1, 1, subplot_kw={"projection": ccrs.PlateCarree()}, constrained_layout=True)
-    
-    ax.set_extent([lon_map_min, lon_map_max, lat_map_min, lat_map_max], crs=ccrs.PlateCarree())
-    #plt.xlim(lon_map_min, lon_map_max)
-    #plt.ylim(lat_map_min, lat_map_max)
-    ds_swot[var].plot(x="longitude", y="latitude", cmap=cmap, norm=norm, cbar_kwargs={"ticks": levels,        
-                                                                                      "shrink": shrink,       # Réduit la hauteur de la colorbar (0-1)
-                                                                                      "aspect": aspect,        # Ajuste le ratio largeur/hauteur
-                                                                                      "pad": pad,
-                                                                                      "extend": "neither"}, transform=ccrs.PlateCarree())           # Espace entre la colorbar et le plot
-
-    _add_features(ax)
-    ax.set_xlabel("Longitude [°]")
-    ax.set_ylabel("Latitude [°]")
-    ax.set_title(title, fontsize=title_fontsize,  weight='bold', family=font_regular.get_name(), x=x_title, y=y_title) # fontproperties=font_bold)
-    ax.grid()
-    fig.text(x=x_swot, y=y_swot, s="Start SWOT: {} --- End SWOT: {} \n ".format(
-    t_ini_swot_formatted,
-    t_end_swot_formatted),
-    ha='center')
-
-    return fig, ax
-
-
 def plot_cmems_quiver(ax, ds_cmems, area, scale=30, step=1): 
     lon_map_min, lon_map_max, lat_map_min, lat_map_max = [area[i] for i in range(4)]
     ds_cmems = ds_cmems.sel(longitude = slice(lon_map_min, lon_map_max), latitude = slice(lat_map_min, lat_map_max))
@@ -170,60 +104,6 @@ def plot_cmems_quiver(ax, ds_cmems, area, scale=30, step=1):
     ax.legend(loc="upper center")
 
     return ax
-
-
-# ##########
-# PLOT HS #
-# ##########
-
-def plot_swh_nadir(ds_swot, fig=None, ax=None, vmin=0, vmax=8,s=20):
-    if not (fig or ax):
-        fig, ax = plt.subplots(1, 1, figsize=(10, 10), subplot_kw={"projection": ccrs.Mercator()}, constrained_layout=True)
-    lat_nadir = ds_swot.latitude.isel(num_pixels=33).values
-    lon_nadir = ds_swot.longitude.isel(num_pixels=33).values
-    ax.scatter(lon_nadir, lat_nadir, c=ds_swot.swh_nadir_altimeter.values[:,33], vmin=vmin, vmax=vmax, cmap='turbo', marker="^", s=s, transform=ccrs.PlateCarree())
-    ax.scatter(lon_nadir[len(lon_nadir)//2], lat_nadir[len(lon_nadir)//2], c=ds_swot.swh_nadir_altimeter.values[len(lon_nadir)//2,33], vmin=vmin, vmax=vmax,  cmap='turbo', marker="^", s=s, label="Nadir SWH [m]", transform=ccrs.PlateCarree()) 
-    #ax.scatter(lon_nadir[2220:], lat_nadir[2220:], color="cyan", vmin=vmin, vmax=vmax,  cmap='turbo', marker="^", s=60, label="Nadir SWH [m]", transform=ccrs.PlateCarree()) 
-    plt.legend(loc="upper right")
-    return fig, ax
-
-
-
-def plot_L2_swot_variable(ds_swot, var = "swh_karin", area = [-180, 180, -90, 90], vmin=0, vmax=8, title="Insert_title", Lx=12, title_fontsize = 24, fontsize=16, shrink=0.7, x_swot = 0.435, y_swot = 0.89, x_title=0.5, y_title=1.03, aspect = 15, pad = 0.05, cmap = "jet", already_flipped=False, show_nadir_altimeter=True):
-
-    lon_map_min, lon_map_max, lat_map_min, lat_map_max = [area[i] for i in range(4)]
-    
-    ds_swot, t_ini_swot_formatted, t_end_swot_formatted = quick_format_ds_swot(ds_swot, area, already_flipped=already_flipped)
-
-    #Lx, Ly = geoscale_fig(lon_map_min, lon_map_max, lat_map_min, lat_map_max, Lx=Lx)
-    plt.rcParams.update({'font.size': fontsize})  
-    #fig = plt.figure(figsize=(Lx, Ly))
-    fig, ax = plt.subplots(1, 1, figsize=(6, 6), subplot_kw={"projection": ccrs.Mercator()}, constrained_layout=True)
-
-    #proj = ccrs.LambertConformal(central_longitude=(lon_map_min+lon_map_max)/2, central_latitude=(lat_map_min+lat_map_max)/2)
-    #fig, ax = plt.subplots(subplot_kw={'projection': proj})
-
-    
-    ax.set_extent([lon_map_min, lon_map_max, lat_map_min, lat_map_max], crs=ccrs.PlateCarree())
-
-    
-    ds_swot[var].plot(ax=ax, x="longitude", y="latitude", cmap=cmap, vmin=vmin, vmax=vmax,  transform=ccrs.PlateCarree(), cbar_kwargs={ "shrink": shrink,       # Réduit la hauteur de la colorbar (0-1)
-                                                                                                                                          "aspect": aspect,        # Ajuste le ratio largeur/hauteur
-                                                                                                                                          "pad": pad,              # Espace entre la colorbar et le plot
-                                                                                                                                          "extend": "neither",
-                                                                                                                                          "label": "SWH [m]"})         
-    _add_features(ax)
-    ax.set_xlabel("Longitude [°]")
-    ax.set_ylabel("Latitude [°]")
-    ax.set_title(title, fontsize=title_fontsize,  weight='bold', family=font_regular.get_name(), x=x_title, y=y_title) # fontproperties=font_bold)
-    ax.grid()
-    fig.text(x=x_swot, y=y_swot, s="SWOT Timespan: {} --- {} \n ".format(
-    t_ini_swot_formatted,
-    t_end_swot_formatted[-8:]),
-    ha='center')
-    cycle, n_pass = find_cycle_and_pass_from_L2_LR_SSH(ds_swot=ds_swot)
-    fig.text(x=x_swot, y=y_swot, s=f"\n \n \n ### Cycle: {cycle} ===  Pass: {n_pass} ###", ha='center')
-    return fig, ax
 
 
 ##########################
@@ -272,154 +152,6 @@ def find_cycle_and_pass_from_L2_LR_SSH(ds_swot=None, swot_path=None):
 
     return cycle, n_pass
 
-
-def add_swot_path_to_ines_cases_locations(df_locations=pd.read_csv(r"/home/msimonne/CDD/Projects/Rain/data/ines_swot_cases_location.csv")):
-    selected_swot_paths_list = []
-    
-    for i in range(len(df_locations)):
-        
-        cycle, n_pass = str(df_locations["swot_cycle"].iloc[i]), str(df_locations["swot_pass"].iloc[i])
-        
-        if len(cycle)==1:
-            cycle = "00" + cycle
-        elif len(cycle)==2:
-            cycle = "0" + cycle
-            
-        if len(n_pass)==1:
-            n_pass = "00" + n_pass
-        elif len(n_pass)==2:
-            n_pass = "0" + n_pass
-            
-        karin_filename_i = glob.glob(f"/home/datawork-cersat-public/project/mpc-sentinel1/data/ancillary/SWOT_L2_KARIN_LR_WindWave_AVISO/*/*{cycle}_{n_pass}*.nc")[0]
-        selected_swot_paths_list.append(karin_filename_i)
-    
-    df_locations["swot_path"] = selected_swot_paths_list
-    df_locations.to_csv(r"/home/msimonne/CDD/Projects/Rain/data/ines_swot_cases.csv")
-
-#######################################################################################
-
-
-
-
-
-############## OLD STUFF ########################################################
-
-
-def wgs84_to_local_km(lon, lat, lon0, lat0):
-    """
-    Converts WGS84 (lon, lat) coordinates to local Cartesian (X, Y) coordinates in kilometers,
-    centered at reference point (lon0, lat0).
-
-    Parameters:
-    - lon: array-like, longitudes in degrees
-    - lat: array-like, latitudes in degrees
-    - lon0: float, reference longitude in degrees
-    - lat0: float, reference latitude in degrees
-
-    Returns:
-    - X: numpy array of local X coordinates (East) in km
-    - Y: numpy array of local Y coordinates (North) in km
-    - 0: placeholder (float)
-    - 0: placeholder (float)
-    """
-    # Create transformer for ENU projection centered at (lon0, lat0)
-    transformer = Transformer.from_crs(
-        crs_from="epsg:4326",  # WGS84
-        crs_to=f"+proj=tmerc +lat_0={lat0} +lon_0={lon0} +k=1 +x_0=0 +y_0=0 +datum=WGS84",
-        always_xy=True
-    )
-
-    x, y = transformer.transform(lon, lat)
-
-    # Convert from meters to kilometers
-    X = np.array(x) / 1000.0
-    Y = np.array(y) / 1000.0
-
-    return X, Y
-
-
-# Petit bout de code pour projeter en coordonnées sphériques - ça marche en première approximation - cf Microwave Remote Sensing,Active and Passive, Volume 1 - p.96 ARTECH HOUSE INC.
-
-# #####################################################################################################################
-
-def lonlat2XYspheric(lon_grid, lat_grid):
-    """
-    lon, lat must be in degrees
-
-    return the cartesian coordinates 
-    + the horizontal (dx) and vertical (dy) spacing at the center of the grid
-    + the x1d and y1d arrays departing from the center of the grid and using those spacing
-    """
-    pi = np.pi
-    print("lon_grid:", lon_grid.shape)
-    print("lat_grid:", lat_grid.shape)
-    
-    
-    if lon_grid.shape[1] % 2 == 1: # en gros, si il y a un nombre impair de longitudes, on vire la dernière colonne pour avoir un nombre pair
-        lon_grid = lon_grid[:,:-1]
-        lat_grid = lat_grid[:,:-1]
-    if lat_grid.shape[0] % 2 == 1: # en gros, si il y a un nombre impair de latitudes, on vire la dernière ligne pour avoir un nombre pair
-        lat_grid = lat_grid[:-1,:]
-        lon_grid = lon_grid[:-1,:]
-
-    print("lon_grid:", lon_grid.shape)
-    print("lat_grid:", lat_grid.shape)
-    
-    #lon_grid, lat_grid = np.meshgrid(lon, lat)
-    dlon = np.abs(round(lon_grid[0,1] - lon_grid[0,0],2) * pi/180)
-    dlat = np.abs(round(lat_grid[1,0] - lat_grid[0,0],2) * pi/180)
-    #dlon = round(lon[1] - lon[0],2) * pi/180
-    #dlat = round(lat[1] - lat[0],2) * pi/180
-
-    R_eq = 6378.137 # km   # cf https://gscommunitycodes.usf.edu/geoscicommunitycodes/public/geophysics/Gravity/earth_shape.php
-    f = 1/298.257223563 # WGS84 flattening 
-    R_Earth_grid = R_eq*(1-f*np.sin(lat_grid*pi/180)**2)
-
-    theta_grid = (90 - lat_grid)*pi/180  # co-latitude pour coordonnées sphériques
-    dx_grid_spheric = R_Earth_grid*np.sin(theta_grid)*dlon
-    dy_grid_spheric = R_Earth_grid*dlat*np.ones(dx_grid_spheric.shape)
-    
-    #x_grid, y_grid = np.zeros(dx_grid_spheric.shape), np.zeros(dy_grid_spheric.shape)
-    middle_idx_x, middle_idx_y = dx_grid_spheric.shape[1]//2, dx_grid_spheric.shape[0]//2
-    # bug si c'est pas even; tant mieux car le code U2H nécessite que tout soit even
-    
-    
-    n_x_centered, n_y_centered = np.arange(-middle_idx_x, middle_idx_x, 1), np.arange(-middle_idx_y, middle_idx_y, 1) 
-    print("n_x_centered:", n_x_centered.shape)
-    print("n_y_centered:", n_y_centered.shape)
-    n_x_centered_grid_spheric, n_y_centered_grid_spheric = np.meshgrid(n_x_centered, n_y_centered) # grille du nombre de cases qui séparent du milieu (0,0)
-    
-    x_grid_spheric = dx_grid_spheric*n_x_centered_grid_spheric
-    y_grid_spheric = dy_grid_spheric*n_y_centered_grid_spheric
-
-    dx, dy = dx_grid_spheric[middle_idx_y, middle_idx_x], dy_grid_spheric[middle_idx_y, middle_idx_x] # dx et dy sont en km
-
-    x1d = np.concatenate((np.arange(-0.8*middle_idx_x * dx + dx, 0, dx), np.arange(0, 0.8*middle_idx_x * dx + dx, dx))) # +dx histoire d'ête comme le code de H. Wang dans le zéro padding
-    y1d = np.concatenate((np.arange(-0.9*middle_idx_y * dy + dy, 0, dy), np.arange(0, 0.9*middle_idx_y * dy + dy, dy))) # idem
-    
-    return x_grid_spheric, y_grid_spheric, dx, dy, x1d, y1d
-
-
-def geoscale_fig(lon_map_min, lon_map_max, lat_map_min, lat_map_max, Lx=12):
-    # Geographic scaling
-    Rt = 6371  # km
-    mean_lat_rad = np.radians((lat_map_min + lat_map_max)/2)
-    dx = Rt * np.cos(mean_lat_rad) * np.radians(lon_map_max - lon_map_min)
-    dy = Rt * np.radians(lat_map_max - lat_map_min)
-    scale_fact = dy / dx
-    print(f"dx (km): {dx:.2f}, dy (km): {dy:.2f}, scale: {scale_fact:.2f}")
-    # Full figure size
-    #Lx = 12  # inches
-    Ly = Lx * scale_fact
-    return Lx, Ly
-
-import numpy as np
-
-def _label_with_scipy(mask, connectivity):
-    from scipy import ndimage as ndi
-    structure = ndi.generate_binary_structure(mask.ndim, connectivity)
-    labels, n = ndi.label(mask, structure=structure)
-    return labels, n
 
 def remove_islands(arr, min_size=10, connectivity=1, copy=True):
     """
@@ -482,45 +214,42 @@ def remove_islands(arr, min_size=10, connectivity=1, copy=True):
     out[mask_small_island] = np.nan
     return out
 
-"""
+# # Demo 1: 1D
+# a1 = np.array([np.nan, 1, 2, np.nan, 3, np.nan, 4, 5, 6, np.nan])
+# print("Original 1D:", a1)
+# res1 = remove_islands(a1, min_size=2)  # remove components smallder than 2
+# print("Removed islands (min_size=2):", res1)
 
-# Demo 1: 1D
-a1 = np.array([np.nan, 1, 2, np.nan, 3, np.nan, 4, 5, 6, np.nan])
-print("Original 1D:", a1)
-res1 = remove_islands(a1, min_size=2)  # remove components smallder than 2
-print("Removed islands (min_size=2):", res1)
+# # Demo 2: 2D example
+# a2 = np.array([
+#     [np.nan, np.nan, np.nan, np.nan, np.nan, np.nan],
+#     [np.nan,  1.0,   2.0,   np.nan, 4.0,   np.nan],
+#     [np.nan,  3.0,   np.nan, np.nan, 5.0,   np.nan],
+#     [np.nan,  np.nan, np.nan, np.nan, np.nan, np.nan],
+#     [np.nan,  7.0,   8.0,   9.0,   np.nan, np.nan]
+# ])
+# print("\nOriginal 2D:\n", a2)
+# res2 = remove_islands(a2, min_size=3, connectivity=1)
+# print("\nAfter removing islands < 3 (face connectivity):\n", res2)
 
-# Demo 2: 2D example
-a2 = np.array([
-    [np.nan, np.nan, np.nan, np.nan, np.nan, np.nan],
-    [np.nan,  1.0,   2.0,   np.nan, 4.0,   np.nan],
-    [np.nan,  3.0,   np.nan, np.nan, 5.0,   np.nan],
-    [np.nan,  np.nan, np.nan, np.nan, np.nan, np.nan],
-    [np.nan,  7.0,   8.0,   9.0,   np.nan, np.nan]
-])
-print("\nOriginal 2D:\n", a2)
-res2 = remove_islands(a2, min_size=3, connectivity=1)
-print("\nAfter removing islands < 3 (face connectivity):\n", res2)
+# # Demo 3: 2D with full connectivity where diagonal joins count
+# a3 = np.array([
+#     [np.nan, np.nan, np.nan, np.nan],
+#     [np.nan, 1.0,    np.nan, np.nan],
+#     [np.nan, np.nan, 2.0,    np.nan],
+#     [np.nan, np.nan, np.nan, np.nan]
+# ])
+# print("\nOriginal diag-joined 2D:\n", a3)
+# res3_face = remove_islands(a3, min_size=2, connectivity=1)
+# print("\nRemoved with face-connectivity (min_size=2):\n", res3_face)
 
-# Demo 3: 2D with full connectivity where diagonal joins count
-a3 = np.array([
-    [np.nan, np.nan, np.nan, np.nan],
-    [np.nan, 1.0,    np.nan, np.nan],
-    [np.nan, np.nan, 2.0,    np.nan],
-    [np.nan, np.nan, np.nan, np.nan]
-])
-print("\nOriginal diag-joined 2D:\n", a3)
-res3_face = remove_islands(a3, min_size=2, connectivity=1)
-print("\nRemoved with face-connectivity (min_size=2):\n", res3_face)
+# res3_full = remove_islands(a3, min_size=2, connectivity=2)  # full connectivity in 2D
 
-res3_full = remove_islands(a3, min_size=2, connectivity=2)  # full connectivity in 2D
+# print("\nRemoved with full-connectivity (min_size=2):\n", res3_full)
 
-print("\nRemoved with full-connectivity (min_size=2):\n", res3_full)
+# # Return variables for user inspection in the notebook
+# #a1, res1, a2, res2, a3, res3_face, res3_full
 
-# Return variables for user inspection in the notebook
-#a1, res1, a2, res2, a3, res3_face, res3_full
-
-"""
 
 
 def format_ds_swot(ds_swot, lon_map_min, lon_map_max, lat_map_min, lat_map_max, scale_MAD=2.5, untrustable_hs=40, kernel_size_nan=7, step_to_crop_at_edges=2,remove_rain=True, coef_hs_untrustable = 0.3, window_size=60,native_filtering=True):
@@ -767,199 +496,3 @@ def format_ds_swot(ds_swot, lon_map_min, lon_map_max, lat_map_min, lat_map_max, 
     return ds_swot, t_ini_swot_formatted, t_end_swot_formatted
 
 
-def Qkk(Hs_array):
-    if Hs_array.shape[0] != Hs_array.shape[1]:
-        return "Error: chosen area is not squared."
-    else:
-        L = 2000 * Hs_array.shape[0] # 2000 pour avoir en m, car dx = dy = 2 km sur KaRIn @ 2 km resolution
-        return (L * np.std(Hs_array)) / (np.pi * np.sqrt(2) * np.mean(Hs_array))
-    
-
-
-def _():
-    ds_swot, t_ini_swot_formatted, t_end_swot_formatted = quick_format_ds_swot(ds_swot, area = [-180, 180, -90, 90])
-    
-
-
-# We'll provide a function that removes "data islands" (connected regions of non-NaN values)
-# that are smaller than a threshold size. It supports N-D arrays.
-# It will try to use scipy.ndimage.label for speed, and fall back to a pure-numpy
-# BFS-labeler if scipy is not available.
-#
-# The function signature:
-#   remove_islands(arr, min_size=10, connectivity=1, copy=True)
-# - arr: numpy array (any shape), contains numeric data and np.nan for missing
-# - min_size: components with < min_size non-nan pixels will be set to np.nan
-# - connectivity: for N-D arrays, connectivity=1 means face-adjacency (4-connectivity in 2D,
-#                 6 in 3D), connectivity=ndim means full adjacency (8 in 2D, 26 in 3D).
-# - copy: whether to operate on a copy
-#
-# We'll run quick demos for 1D and 2D arrays.
-
-
-
-def plot_ombs(buoys_area=["14","15","19","20"], t_ini ='2025-05-09T00:00:00', t_end='2025-05-10T00:00:00', hs_min=1.5, hs_max=2.75):
-    ds_ombs = xr.open_dataset(r"/home1/datawork/msimonne/data/omb/2025-otc-omb.nc")
-    #buoys_lofoten = ["14","15","19","20"]
-    #buoys_area = buoys_lofoten
-    buoy_labels = ["OMB-2024-" + number for number in buoys_area]
-    
-    for buoy_name in buoy_labels:#ds_ombs.trajectory:
-        ds = ds_ombs.sel(trajectory=buoy_name)
-        ds = ds.where(ds.time > np.datetime64(t_ini + '.000000000'), drop=True)
-        ds = ds.where(ds.time < np.datetime64(t_end + '.000000000'), drop=True)
-        ds = ds.where(ds.time_waves_imu > np.datetime64(t_ini + '.000000000'), drop=True)
-        ds = ds.where(ds.time_waves_imu < np.datetime64(t_end + '.000000000'), drop=True)
-        time_all = ds.time.values[:,0]
-        time_waves_imu_with_nat = ds.time_waves_imu.values[:,0]
-        time_waves_imu = time_waves_imu_with_nat[~np.isnat(time_waves_imu_with_nat)] # on vire les nat 
-    
-        lon = ds.lon.values
-        lon = lon[np.isfinite(lon)]
-        lat = ds.lat.values
-        lat = lat[np.isfinite(lat)]
-        Hs0 = ds.Hs0.values[:,0]
-        pHs0 = ds.pHs0.values[:,0]
-        
-    
-        
-    
-        # Get indices in time_all where each time_waves_imu would be inserted
-        indices = np.searchsorted(time_all, time_waves_imu, side='right') - 1
-    
-        # Handle case where the wave time is earlier than all in time_all
-        indices[indices < 0] = -1  # or np.nan if preferred
-    
-        indices_p_1 = [idx + 1 for idx in indices]
-        try:
-            dt_time_all = (time_all[indices_p_1] - time_all[indices] ) / np.timedelta64(1,'h')
-        except IndexError:
-            dt_time_all = np.ones(indices.shape)
-            dt_time_all[:-1] = (time_all[indices_p_1[:-1]] - time_all[indices[:-1]] ) / np.timedelta64(1,'h')
-            dt_time_all[-1] = dt_time_all[-2]
-            
-        delta_t = (time_waves_imu - time_all[indices]) / np.timedelta64(1, 'h')
-    
-        Weights = delta_t / dt_time_all
-        try:
-            lon_waves_imu = Weights*lon[indices_p_1] + (1-Weights)*lon[indices]
-            lat_waves_imu = Weights*lat[indices_p_1] + (1-Weights)*lat[indices]
-        except IndexError:
-            lon_waves_imu, lat_waves_imu = np.ones(Weights.shape), np.ones(Weights.shape)
-            lon_waves_imu[:-1] = Weights[:-1]*lon[indices_p_1[:-1]] + (1-Weights[:-1])*lon[indices[:-1]]
-            lat_waves_imu[:-1] = Weights[:-1]*lat[indices_p_1[:-1]] + (1-Weights[:-1])*lat[indices[:-1]]
-            lon_waves_imu[-1] = lon_waves_imu[-2]
-            lat_waves_imu[-1] = lat_waves_imu[-2]
-    
-            
-    
-        
-        
-        eps = 0.01
-        if buoy_name[-2:] != "20":
-            plt.scatter(lon_waves_imu, lat_waves_imu, c=Hs0[~np.isnat(time_waves_imu_with_nat)], cmap="jet",vmin = hs_min, vmax = hs_max, s=100, edgecolors='black',linewidth=0.8)
-            plt.text(lon_waves_imu[len(lon_waves_imu)//2] + eps, lat_waves_imu[len(lat_waves_imu)//2] + eps, buoy_name, fontweight='bold', color="white")
-        else:
-            plt.scatter(lon_waves_imu, lat_waves_imu -eps, c=Hs0[~np.isnat(time_waves_imu_with_nat)], cmap="jet",vmin = hs_min, vmax = hs_max, s=100, edgecolors='black',linewidth=0.8, label="OMB")
-            plt.text(lon_waves_imu[len(lon_waves_imu)//2] + eps, lat_waves_imu[len(lat_waves_imu)//2] - 8*eps, buoy_name, fontweight='bold', color="white") # was - 3 eps, not -5
-        #plt.scatter(lon_waves_imu,lat_waves_imu,label=str(buoy_name)[-2:])
-    
-    #plt.colorbar(label="Hs [m]")
-    #plt.xlim(0,10)
-    #plt.ylim(67.5, 71.5)
-    #plt.grid()
-    #plt.xlabel("Longitude [°]")
-    #plt.ylabel("Latitude [°]")
-    #plt.show()
-
-def plot_swot_footprint(ds_swot, ax, c="red", lw=3):
-    index_swot_swath_edges = [0, 29, 39, -1]
-    #ax.grid()
-    for idx in index_swot_swath_edges:
-        ax.plot(ds_swot.longitude.values[:,idx], ds_swot.latitude.values[:,idx], color=c, linewidth=lw)
-    ax.plot(ds_swot.longitude.values[0,:29], ds_swot.latitude.values[0,:29], color=c, linewidth=lw)
-    ax.plot(ds_swot.longitude.values[-1,:29], ds_swot.latitude.values[-1,:29], color=c, linewidth=lw)
-    ax.plot(ds_swot.longitude.values[0,39:], ds_swot.latitude.values[0,39:], color=c, linewidth=lw)
-    ax.plot(ds_swot.longitude.values[-1,39:], ds_swot.latitude.values[-1,39:], color=c, linewidth=lw, label="SWOT footprint")
-
-
-def num_to_qual_flags(num):
-    flags = []
-    for k in range(32):
-        bit = int(num // 2**(31-k))
-        num_bit += str(bit)
-        if bit == 1:
-            flags.append(2**(31-k))
-            print(2**(31-k))
-            num = num  -  2**(31-k) 
-    return flags
-
-def filter_df_with_shapely_box(df, area):
-    from shapely.geometry import box
-    from shapely.wkt import loads  # In case your polygons are stored as WKT strings
-    
-    df["s1_geom"] = df["s1_geom"].apply(lambda geom: loads(geom) if isinstance(geom, str) else geom)
-    lon_min, lon_max, lat_min, lat_max = area
-    df_filt = df[df["s1_geom"].apply(lambda poly: poly.intersects(box(lon_min, lon_max, lat_min, lat_max)))] # Filter the rows where polygon intersects (or is contained in) the bounding box
-    
-    return df_filt
-
-# Fonction permettant d'afficher les géométries d'un shapefile 
-def show_shp(ax, sf, color='white', edgecolor='black', zorder=5):
-    for shape in sf.shapeRecords(): 
-        x = [i[0] for i in shape.shape.points[:]]
-        y = [i[1] for i in shape.shape.points[:]]
-        ax.fill(x,y, color=color, lw=1, edgecolor=edgecolor, zorder=zorder)
-
-    # For each shape in the shapefile:
-    #   1] Extracts the x and y coordinates of its points.
-    #   2] Draws a filled polygon (ax.fill) on the map.
-
-
-# Méthode pour masquer géographiquement une partie d'un dataset
-def mask_ds_by_area(ds, area):
-    # Create spatial mask
-    mask_lon = (ds.longitude >= area[0]) & (ds.longitude <= area[1])
-    mask_lat = (ds.latitude >= area[2]) & (ds.latitude <= area[3])
-    mask = mask_lon & mask_lat
-
-    print("Mask shape:", mask.shape)
-    print("Mask has any True:", mask.any().item())
-
-    # Identify spatial variables only (with dims num_lines, num_pixels)
-    spatial_dims = ('num_lines', 'num_pixels')
-    spatial_vars = [var for var in ds.data_vars if ds[var].dims == spatial_dims]
-
-    # Create a new dataset with only those spatial vars + coords
-    ds_spatial = ds[spatial_vars]
-    ds_spatial['latitude'] = ds['latitude']
-    ds_spatial['longitude'] = ds['longitude']
-
-
-    # Apply mask
-    return ds_spatial.where(mask, drop=True)
-
-# mask_good_qual = ds_225_norway_c.swh_karin_qual < 100
-
-# Méthode pour masquer géographiquement une partie d'un dataset
-def mask_swh_karin_qual_dataset(ds, threshold=5):
-    # Create  mask
-    mask = ds.swh_karin_qual < threshold
-    
-    print("Mask shape:", mask.shape)
-    print("Mask has any True:", mask.any().item())
-
-    # Identify spatial variables only (with dims num_lines, num_pixels)
-    spatial_dims = ('num_lines', 'num_pixels')
-    spatial_vars = [var for var in ds.data_vars if ds[var].dims == spatial_dims]
-
-    # Create a new dataset with only those spatial vars + coords
-    ds_spatial = ds[spatial_vars]
-    ds_spatial['latitude'] = ds['latitude']
-    ds_spatial['longitude'] = ds['longitude']
-
-
-    # Apply mask
-    return ds_spatial.where(mask)#, drop=True)
-
-# ds_225_norway_c_good_qual = masq_swh_karin_qual_dataset(ds_225_norway_c)
