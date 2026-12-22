@@ -1,0 +1,6 @@
+__pycache__/
+.ipynb_checkpoints/
+*.py[cod]
+cutting_through_the_rain_s1_wv_swot_colocs.csv
+tests_pour_SEANOE.ipynb
+
