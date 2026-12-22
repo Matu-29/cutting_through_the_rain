@@ -9,8 +9,8 @@
 ### How to reproduce Figures 1, 2, 3 and 11:
 
 - Same steps as above
-- If you have access to Datarmor, this is straightforward and everything should work (the code is designed to automatically reach for SWOT files associated to the case studies of the Kuroshio (Fig. 1), Tahiti (Fig. 2 & 3) and Kerguelen storm (Fig. 11))
-- If you dont, just download the corresponding tracks on Aviso, copy them in your working directory and change the path in the corresponding cells. 
+- If you have access to Datarmor, this is straightforward and everything should work (the code is designed to automatically reach for SWOT as well as IMERG files associated to the case studies of the Kuroshio (Fig. 1), Tahiti (Fig. 2 & 3) and Kerguelen storm (Fig. 11))
+- If you dont, just download the corresponding tracks on Aviso, copy them in your working directory and change the path in the corresponding cells. You'll also have to do this for IMERG. As everything is stored nicely on Datarmor, maybe asking for access is the easiest solution for you :) 
 
 ### How to reproduce Figure 13:
 
