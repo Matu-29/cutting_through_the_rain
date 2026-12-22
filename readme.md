@@ -1,1 +1,19 @@
-## TO BE DONE
+
+### How to reproduce the Figures 4 to 10 (and Figure 12) from the paper *Cutting through the rain: revealing wave height patterns in SWOT data*:
+
+- Clone this repository
+- Get the *cutting_through_the_rain_s1_wv_swot_colocs.csv* file on SEANOE.
+- Copy it in your working directory
+- Launch the notebook *cutting_through_the_rain.ipynb* (but just skip the cells "Figure 1", "Figure 2", "Figure 3" and "Figure 11")
+
+### How to reproduce Figures 1, 2, 3 and 11:
+
+- Same steps as above
+- If you have access to Datarmor, this is straightforward and everything should work (the code is designed to automatically reach for SWOT files associated to the case studies of the Kuroshio (Fig. 1), Tahiti (Fig. 2 & 3) and Kerguelen storm (Fig. 11))
+- If you dont, just download the corresponding tracks on Aviso, copy them in your working directory and change the path in the corresponding cells. 
+
+### How to reproduce Figure 13:
+
+- Ask Inès Larroche: ines.larroche@amphitrite.fr
+
+
