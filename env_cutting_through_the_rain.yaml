@@ -1,4 +1,4 @@
-name: env_cutting_through_the_rain_minimal
+name: env_cutting_through_the_rain
 channels:
   - conda-forge
   - nodefaults
@@ -7,6 +7,7 @@ dependencies:
   - ipykernel
   - jupyterlab
   - cartopy
+  - copernicusmarine
   - matplotlib
   - netcdf4
   - numpy
