@@ -21,22 +21,28 @@
 =======================
 
 
-# Installation 
+# Installation
 
-## Clone the repo on your current working directory (cwd)
+## Clone the repo into your current working directory
 
-/path/to/cwd git clone https://github.com/Matu-29/cutting_through_the_rain
+```bash
+git clone https://github.com/Matu-29/cutting_through_the_rain
+cd cutting_through_the_rain
+```
 
-## Create the environnment from the *.yaml file
+## Create the environment from the YAML file
 
+```bash
 conda env create -f env_cutting_through_the_rain.yaml
+```
 
-## Activate it through ipykernel to see it when you launch the notebook in jupyter lab
+## Register it as a JupyterLab kernel
 
-conda activate 
-env_cutting_through_the_rain  
+```bash
+conda activate env_cutting_through_the_rain
 python -m ipykernel install --user \
   --name env_cutting_through_the_rain \
   --display-name "Python (env_cutting_through_the_rain)"
+```
 
-  
+Restart JupyterLab, then select **Python (env_cutting_through_the_rain)** as the notebook kernel.
