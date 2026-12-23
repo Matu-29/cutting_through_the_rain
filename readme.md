@@ -2,7 +2,7 @@
 ### How to reproduce the Figures 4 to 10 (and Figure 12) from the paper *Cutting through the rain: revealing wave height patterns in SWOT data*:
 
 - Clone this repository
-- Get the *cutting_through_the_rain_s1_wv_swot_colocs.csv* file on SEANOE.
+- Get the *cutting_through_the_rain_s1_wv_swot_colocs.csv* file on SEANOE from the *Match-up database of Sentinel-1 wave mode and SWOT KaRIn: wave heights and other parameters* database.
 - Copy it in your working directory
 - Launch the notebook *cutting_through_the_rain.ipynb* (but just skip the cells "Figure 1", "Figure 2", "Figure 3" and "Figure 11")
 
