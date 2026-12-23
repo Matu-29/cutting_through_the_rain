@@ -3,4 +3,9 @@ __pycache__/
 *.py[cod]
 cutting_through_the_rain_s1_wv_swot_colocs.csv
 tests_pour_SEANOE.ipynb
-
+output_images/
+cutting_through_the_rain_with_all_CDD_plots.ipynb
+readme.pdf
+readme_for_SEANOE.md
+readme_for_SEANOE.pdf
+mfwamglocep_2026030412_R20260305_12H.nc
