@@ -1,0 +1,19 @@
+name: env_cutting_through_the_rain_minimal
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.11
+  - ipykernel
+  - jupyterlab
+  - cartopy
+  - matplotlib
+  - netcdf4
+  - numpy
+  - pandas
+  - pyproj
+  - pyshp
+  - scipy
+  - shapely>=2.0
+  - tqdm
+  - xarray
